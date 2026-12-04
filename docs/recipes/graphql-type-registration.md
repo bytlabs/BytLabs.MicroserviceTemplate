@@ -23,7 +23,7 @@ services.AddGraphQLService()
 
 **Sample code in this template.**
 - [`Infrastructure/HotChocolate/RequestExecutorBuilderExtensions.cs`](../../src/BytLabs.MicroserviceTemplate.Infrastructure/HotChocolate/RequestExecutorBuilderExtensions.cs)
-- [`Infrastructure/HotChocolate/ProductDtoType.cs`](../../src/BytLabs.MicroserviceTemplate.Infrastructure/HotChocolate/ProductDtoType.cs) — computed `variantCount` field
+- [`Api/HotChocolate/ProductDtoTypeExtension.cs`](../../src/BytLabs.MicroserviceTemplate.Api/HotChocolate/ProductDtoTypeExtension.cs) — computed `variantCount` field via a type extension
 - [`Api/Program.cs`](../../src/BytLabs.MicroserviceTemplate.Api/Program.cs)
 
 **Reference (BytLabs.BackendPackages).** `BytLabs.Api.Graphql` (`AddCommandType`, `AddDtoType`, `AddAggregateFilterType`, `AddAggregateSortType`, `AddDynamicDataTypes`), `DtoType<T>`.
