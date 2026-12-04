@@ -107,7 +107,9 @@ public abstract class GraphqlTestsBase
         var where = new ProductFilterInput { Name = new StringOperationFilterInput { Eq = name } };
 
         var products = await Client.GetProducts.ExecuteAsync(50, null, null, where, CancellationToken.None);
+        products.Errors.Should().BeNullOrEmpty();
         products.Data!.Products!.Nodes!.Should().ContainSingle(p => Guid.Parse(p!.Id) == productId);
+        products.Data.Products.Nodes.Single(p => Guid.Parse(p!.Id) == productId)!.VariantCount.Should().Be(1);
 
         var removed = await Client.RemoveProduct.ExecuteAsync(
             new RemoveProductInput { Id = productId.ToString() }, CancellationToken.None);

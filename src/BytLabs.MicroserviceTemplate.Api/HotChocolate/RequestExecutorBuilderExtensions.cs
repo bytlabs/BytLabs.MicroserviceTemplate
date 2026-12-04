@@ -93,6 +93,7 @@ namespace BytLabs.MicroserviceTemplate.Infrastructure.HotChocolate
                 .AddDtoType<OrderDto>(isDynamicSorting: true)
                 .AddDtoType<OrderItemDto>(isDynamicSorting: true)
                 .AddDtoType<ProductDto>(isDynamicSorting: true)
+                .AddTypeExtension<ProductDtoTypeExtension>()   // computed `variantCount` field
                 .AddDtoType<ProductVariantDto>(isDynamicSorting: true)
                 .AddDtoType<EntityDefDto>()
                 ;
