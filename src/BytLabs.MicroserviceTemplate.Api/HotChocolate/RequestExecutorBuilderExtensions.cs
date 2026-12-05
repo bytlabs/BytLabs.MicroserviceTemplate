@@ -21,7 +21,7 @@ using BytLabs.MicroserviceTemplate.Application.Products.Commands.RemoveVariant;
 using BytLabs.MicroserviceTemplate.Application.Products.Commands.UpdateProduct;
 using BytLabs.MicroserviceTemplate.Application.Products.Dtos;
 using HotChocolate.Execution.Configuration;
-using BytLabs.Hotchocolate;
+using BytLabs.Api.Graphql;
 
 namespace BytLabs.MicroserviceTemplate.Infrastructure.HotChocolate
 {

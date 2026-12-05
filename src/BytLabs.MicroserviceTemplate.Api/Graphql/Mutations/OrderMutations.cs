@@ -6,8 +6,8 @@ using BytLabs.MicroserviceTemplate.Application.Orders.Dtos;
 using HotChocolate;
 using HotChocolate.Types;
 using MediatR;
-using BytLabs.Hotchocolate.ErrorTypes.Validation;
-using BytLabs.Hotchocolate.ErrorTypes.Business;
+using BytLabs.Api.Graphql.ErrorTypes.Validation;
+using BytLabs.Api.Graphql.ErrorTypes.Business;
 
 namespace BytLabs.MicroserviceTemplate.Api.Graphql.Mutations
 {
