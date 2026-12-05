@@ -11,6 +11,12 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<TProg
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        // Development config enables telemetry on localhost Cassandra; the dockerised test run points
+        // it at the compose service instead (see MatrixApiFactory).
+        var cassandra = Environment.GetEnvironmentVariable("TELEMETRY_IT_CONTACT_POINT");
+        if (cassandra != null)
+            builder.UseSetting("DataSources:Telemetry:ContactPoints:0", cassandra);
+
         builder.ConfigureTestServices(services =>
         {
             // Authenticate every request in tests so [Authorize] resolvers are reachable.

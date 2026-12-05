@@ -79,7 +79,9 @@ services:
     container_name: bytlabs-microservice-template-tests
     environment:
       MongoDatabaseConfiguration__ConnectionString: "mongodb://bytlabs-mongo:27017?retryWrites=false"
-      DataSources__Telemetry__ContactPoints__0: bytlabs-cassandra
+      # Read by the acceptance MatrixApiFactory (not a DataSources__* variable, so the
+      # "telemetry not configured" tests still boot without a Telemetry section).
+      TELEMETRY_IT_CONTACT_POINT: bytlabs-cassandra
     depends_on:
       bytlabs-mongo:
         condition: service_started

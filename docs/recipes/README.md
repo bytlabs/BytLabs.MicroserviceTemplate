@@ -53,6 +53,9 @@ schema and rendered by a generic console + shadcn UI registry — no per-entity 
 ## Cross-cutting
 - [Multitenancy (database-per-tenant)](multitenancy.md)
 
+## Time series (second data source)
+- [Telemetry on Cassandra / Amazon Keyspaces](telemetry-time-series.md) — vehicle positions next to the primary store, opt-in by config
+
 ## Testing
 - [Unit testing an aggregate](unit-testing.md)
 - [Acceptance testing with xUnit](acceptance-testing-xunit.md)
