@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using BytLabs.Application;
+using BytLabs.DataAccess;
 using BytLabs.MicroserviceTemplate.Infrastructure.MongoDb;
 using BytLabs.MicroserviceTemplate.Infrastructure.Postgres;
 using BytLabs.MicroserviceTemplate.Application.Orders.Commands.CreateOrder;
@@ -32,10 +33,11 @@ public static class ServiceExtensions
         services.AddSingleton<IEmailService, MyCustomEmailService>();
 
         var store = configuration.GetSection("DataStore").Get<DataStoreConfiguration>() ?? new DataStoreConfiguration();
+        var data = services.AddDataAccess(configuration);
         if (string.Equals(store.Provider, "Postgres", StringComparison.OrdinalIgnoreCase))
-            services.AddPostgresStore(configuration);
+            data.AddPostgresStore();
         else
-            services.AddMongoStore(configuration);
+            data.AddMongoStore();
 
         return services;
     }
