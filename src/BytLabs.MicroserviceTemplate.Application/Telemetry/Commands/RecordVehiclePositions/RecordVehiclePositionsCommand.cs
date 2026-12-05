@@ -2,7 +2,16 @@ using MediatR;
 
 namespace BytLabs.MicroserviceTemplate.Application.Telemetry.Commands.RecordVehiclePositions
 {
-    public record PositionInput(DateTimeOffset Timestamp, double Latitude, double Longitude, double? SpeedKph = null, double? Heading = null);
+    /// <remarks>
+    /// Timestamp, latitude and longitude are <see cref="System.Text.Json.Serialization.JsonRequiredAttribute">required</see>
+    /// in JSON: missing, they would otherwise bind to 0001-01-01 / 0.0, which are valid-looking values.
+    /// </remarks>
+    public record PositionInput(
+        [property: System.Text.Json.Serialization.JsonRequired] DateTimeOffset Timestamp,
+        [property: System.Text.Json.Serialization.JsonRequired] double Latitude,
+        [property: System.Text.Json.Serialization.JsonRequired] double Longitude,
+        double? SpeedKph = null,
+        double? Heading = null);
 
     /// <summary>Appends a batch of positions to one vehicle's series (idempotent: re-sending a point overwrites it).</summary>
     /// <remarks>

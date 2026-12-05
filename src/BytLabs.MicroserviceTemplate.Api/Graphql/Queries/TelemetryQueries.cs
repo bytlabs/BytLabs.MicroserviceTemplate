@@ -2,6 +2,7 @@ using BytLabs.Application.DataAccess.TimeSeries;
 using BytLabs.MicroserviceTemplate.Application.Telemetry.Dtos;
 using BytLabs.MicroserviceTemplate.Application.Telemetry.Queries;
 using HotChocolate;
+using HotChocolate.Authorization;
 using HotChocolate.Types;
 using BytLabs.MicroserviceTemplate.Api.Graphql.Queries.Ef;
 using BytLabs.MicroserviceTemplate.Api.Graphql.Queries.Mongo;
@@ -22,6 +23,7 @@ namespace BytLabs.MicroserviceTemplate.Api.Graphql.Queries;
 public abstract class TelemetryQueries
 {
     /// <summary>One page of a vehicle's positions in [from, to). Keep paging while hasMore is true.</summary>
+    [Authorize]
     public Task<VehiclePositionPageDto> GetVehiclePositions(
         Guid vehicleId,
         DateTimeOffset from,
@@ -34,6 +36,7 @@ public abstract class TelemetryQueries
         => mediator.Send(new GetVehiclePositionsQuery(vehicleId, from, to, first, after, order), cancellationToken);
 
     /// <summary>Up to <c>count</c> newest positions of a vehicle, newest first.</summary>
+    [Authorize]
     public Task<IReadOnlyList<VehiclePositionDto>> GetLatestVehiclePositions(
         Guid vehicleId,
         [Service] IMediator mediator,

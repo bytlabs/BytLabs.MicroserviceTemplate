@@ -131,8 +131,11 @@ Keyspaces) as a second data source named `Telemetry`. It is **opt-in**: without 
 `DataSources:Telemetry` section the service starts normally and telemetry endpoints answer
 `503` / `TELEMETRY_NOT_CONFIGURED`. Recipe: [telemetry time series](docs/recipes/telemetry-time-series.md).
 
-- **Local:** `docker-compose up -d bytlabs-cassandra` (image `cassandra:5`, port 9042, healthcheck).
-  `appsettings.Development.json` points at it and creates the keyspaces at start:
+- **Local:** `docker-compose up -d bytlabs-cassandra` (image `cassandra:5`, port 9042, healthcheck),
+  then run the **`http + telemetry`** launch profile (`dotnet run --launch-profile "http + telemetry"`).
+  It sets the section below through `DataSources__Telemetry__*` environment variables and creates the
+  keyspaces at start. The plain `http` / `https` profiles leave telemetry off, so the service runs
+  without Cassandra. The docker-compose API service sets the same variables. As JSON (e.g. user secrets):
 
   ```json
   "DataSources": {
@@ -144,6 +147,9 @@ Keyspaces) as a second data source named `Telemetry`. It is **opt-in**: without 
     }
   }
   ```
+
+- **Health:** the `cassandra:Telemetry` check is a readiness check (`/readyz`), not liveness
+  (`/healthz`), so a Cassandra outage takes the instance out of rotation instead of restarting it.
 
 - **Keyspace per tenant:** `{KeyspacePrefix}_{tenantId}` normalised - `Test` → `mstemplate_test`,
   `default` → `mstemplate_default`, `acme-logistics` → `mstemplate_acme_logistics`. Tenants not in

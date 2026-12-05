@@ -58,8 +58,14 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       # In Docker the API reaches MongoDB by its service name, not localhost.
       MongoDatabaseConfiguration__ConnectionString: "mongodb://bytlabs-mongo:27017?retryWrites=false"
-      # Telemetry (Development profile) reaches Cassandra by its service name.
+      # Opt-in Telemetry source (vehicle positions); remove these lines to run without Cassandra.
       DataSources__Telemetry__ContactPoints__0: bytlabs-cassandra
+      DataSources__Telemetry__Port: "9042"
+      DataSources__Telemetry__LocalDatacenter: datacenter1
+      DataSources__Telemetry__KeyspacePrefix: mstemplate
+      DataSources__Telemetry__Tenants__0__TenantId: Test
+      DataSources__Telemetry__Tenants__1__TenantId: default
+      DataSources__Telemetry__Schema__CreateIfMissing: "true"
     ports:
       - "8080:8080"
       - "8081:8081"

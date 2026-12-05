@@ -153,4 +153,40 @@ public class TelemetryHandlerTests
         items[0].Latitude.Should().Be(51.55);
         items[0].SpeedKph.Should().Be(40);
     }
+
+    [Theory]
+    [InlineData("default timestamp")]
+    [InlineData("future timestamp")]
+    [InlineData("negative speed")]
+    [InlineData("heading 360")]
+    [InlineData("negative heading")]
+    public async Task Record_rejects_implausible_positions(string defect)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var position = defect switch
+        {
+            "default timestamp" => new PositionInput(default, 51.5, -0.12),
+            "future timestamp" => new PositionInput(now.AddHours(1), 51.5, -0.12),
+            "negative speed" => new PositionInput(now, 51.5, -0.12, SpeedKph: -1),
+            "heading 360" => new PositionInput(now, 51.5, -0.12, Heading: 360),
+            "negative heading" => new PositionInput(now, 51.5, -0.12, Heading: -0.1),
+            _ => throw new ArgumentOutOfRangeException(nameof(defect))
+        };
+
+        var result = await new RecordVehiclePositionsCommandValidator()
+            .ValidateAsync(new RecordVehiclePositionsCommand(Guid.NewGuid(), [position]));
+
+        result.IsValid.Should().BeFalse(defect);
+    }
+
+    [Fact]
+    public async Task Record_accepts_a_plausible_position_a_little_ahead_of_the_server_clock()
+    {
+        var position = new PositionInput(DateTimeOffset.UtcNow.AddMinutes(2), 51.5, -0.12, SpeedKph: 0, Heading: 359.9);
+
+        var result = await new RecordVehiclePositionsCommandValidator()
+            .ValidateAsync(new RecordVehiclePositionsCommand(Guid.NewGuid(), [position]));
+
+        result.IsValid.Should().BeTrue();
+    }
 }

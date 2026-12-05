@@ -43,6 +43,17 @@ public abstract class TelemetryRestTestsBase
 
     private HttpClient Client(string tenant = MatrixApiFactory.TenantId) => _factory.CreateTenantClient(tenant);
 
+    [Theory]
+    [InlineData("{\"positions\":[{\"latitude\":51.5}]}")]
+    [InlineData("{\"positions\":[{\"timestamp\":\"2026-01-01T00:00:00Z\",\"latitude\":51.5}]}")]
+    public async Task Position_missing_a_required_field_is_rejected_with_400(string body)
+    {
+        var response = await Client().PostAsync($"/api/vehicles/{Guid.NewGuid()}/positions",
+            new StringContent(body, System.Text.Encoding.UTF8, "application/json"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest, await response.Content.ReadAsStringAsync());
+    }
+
     [Fact]
     public async Task Record_then_query_range_returns_points_newest_first()
     {
