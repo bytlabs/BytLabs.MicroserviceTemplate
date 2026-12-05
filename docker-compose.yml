@@ -29,6 +29,26 @@ services:
     networks:
       - local_network
 
+  # Cassandra backing the opt-in Telemetry source (DataSources:Telemetry; vehicle positions).
+  bytlabs-cassandra:
+    image: cassandra:5
+    container_name: bytlabs-cassandra
+    restart: always
+    environment:
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 128M
+    ports:
+      - "9042:9042"
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe keyspaces'"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+    networks:
+      - local_network
+
   bytlabs-microservice-template-service:
     build:
       context: .
@@ -38,11 +58,16 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       # In Docker the API reaches MongoDB by its service name, not localhost.
       MongoDatabaseConfiguration__ConnectionString: "mongodb://bytlabs-mongo:27017?retryWrites=false"
+      # Telemetry (Development profile) reaches Cassandra by its service name.
+      DataSources__Telemetry__ContactPoints__0: bytlabs-cassandra
     ports:
       - "8080:8080"
       - "8081:8081"
     depends_on:
-      - bytlabs-mongo
+      bytlabs-mongo:
+        condition: service_started
+      bytlabs-cassandra:
+        condition: service_healthy
     networks:
       - local_network
 
@@ -54,8 +79,12 @@ services:
     container_name: bytlabs-microservice-template-tests
     environment:
       MongoDatabaseConfiguration__ConnectionString: "mongodb://bytlabs-mongo:27017?retryWrites=false"
+      DataSources__Telemetry__ContactPoints__0: bytlabs-cassandra
     depends_on:
-      - bytlabs-mongo
+      bytlabs-mongo:
+        condition: service_started
+      bytlabs-cassandra:
+        condition: service_healthy
     networks:
       - local_network
     volumes:
@@ -64,6 +93,7 @@ services:
 volumes:
   mongo_data:
   postgres_data:
+  cassandra_data:
 
 networks:
   local_network:

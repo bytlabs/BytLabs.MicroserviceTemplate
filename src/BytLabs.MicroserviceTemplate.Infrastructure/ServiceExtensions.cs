@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using BytLabs.Application;
 using BytLabs.DataAccess;
+using BytLabs.MicroserviceTemplate.Infrastructure.Cassandra;
 using BytLabs.MicroserviceTemplate.Infrastructure.MongoDb;
 using BytLabs.MicroserviceTemplate.Infrastructure.Postgres;
 using BytLabs.MicroserviceTemplate.Application.Orders.Commands.CreateOrder;
@@ -18,7 +19,8 @@ public static class ServiceExtensions
     /// <summary>
     /// Adds infrastructure services. The persistence store is selected by
     /// <c>DataStore:Provider</c> in configuration ("Mongo" [default] or "Postgres").
-    /// Both transports (GraphQL + REST) run on whichever store is wired.
+    /// Both transports (GraphQL + REST) run on whichever store is wired. Vehicle-position telemetry is
+    /// a second, Cassandra source, added only when a <c>DataSources:Telemetry</c> section exists.
     /// </summary>
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, ConfigurationManager configuration)
     {
@@ -38,6 +40,9 @@ public static class ServiceExtensions
             data.AddPostgresStore();
         else
             data.AddMongoStore();
+
+        // Vehicle positions on Cassandra, only when DataSources:Telemetry is configured.
+        data.AddTelemetryStore(configuration);
 
         return services;
     }

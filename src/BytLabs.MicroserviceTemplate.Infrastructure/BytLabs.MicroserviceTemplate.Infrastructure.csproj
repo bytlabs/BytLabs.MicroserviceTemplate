@@ -10,6 +10,7 @@
     <PackageReference Include="BytLabs.Api" />
     <PackageReference Include="BytLabs.DataAccess.MongoDB" />
     <PackageReference Include="BytLabs.DataAccess.EntityFramework" />
+    <PackageReference Include="BytLabs.DataAccess.Cassandra" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>

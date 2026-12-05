@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\BytLabs.MicroserviceTemplate.Domain\BytLabs.MicroserviceTemplate.Domain.csproj" />
     <ProjectReference Include="..\BytLabs.MicroserviceTemplate.Application\BytLabs.MicroserviceTemplate.Application.csproj" />
+    <ProjectReference Include="..\BytLabs.MicroserviceTemplate.Infrastructure\BytLabs.MicroserviceTemplate.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
