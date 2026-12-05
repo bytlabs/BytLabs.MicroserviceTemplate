@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <BytLabsPackageVersion>5.4.0-alpha.128</BytLabsPackageVersion>
+    <BytLabsPackageVersion>5.4.0-alpha.129</BytLabsPackageVersion>
   </PropertyGroup>
   <ItemGroup>
     <!-- Bytlabs packages -->
