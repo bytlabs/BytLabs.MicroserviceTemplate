@@ -63,6 +63,16 @@ public class TelemetryHandlerTests
     }
 
     [Fact]
+    public async Task Record_rejects_a_null_position_entry_instead_of_failing_with_a_null_reference()
+    {
+        var command = new RecordVehiclePositionsCommand(Guid.NewGuid(), [Input(0), null!]);
+
+        (await new RecordVehiclePositionsCommandValidator().ValidateAsync(command)).IsValid.Should().BeFalse();
+        var act = () => RecordHandler().Handle(command, CancellationToken.None);
+        await act.Should().ThrowAsync<CommandValidationException>();
+    }
+
+    [Fact]
     public void Position_with_latitude_91_is_rejected()
     {
         var act = () => new VehiclePosition(Guid.NewGuid(), T0, 91, 0, null, null);

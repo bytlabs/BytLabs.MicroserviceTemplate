@@ -13,6 +13,7 @@ namespace BytLabs.MicroserviceTemplate.Application.Telemetry.Commands.RecordVehi
                 .NotNull()
                 .Must(p => p is { Count: >= 1 and <= MaxPositions })
                 .WithMessage($"Send between 1 and {MaxPositions} positions.");
+            RuleForEach(c => c.Positions).NotNull();
         }
     }
 }
