@@ -13,25 +13,12 @@ on:
       - "feature/**/*"
 
 jobs:
+  # Same unit + acceptance suites as tests.yml (Mongo, Postgres and Cassandra service containers).
+  # The old gate ran `docker-compose up` on the Dockerfile test stage, which runs the tests in a build
+  # step with no network access to the compose services, and the runner no longer ships docker-compose v1.
   run-tests:
     name: Run Tests
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v3
-
-      - name: Set up Docker
-        uses: docker/setup-buildx-action@v2
-
-      - name: Install Docker Compose
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y docker-compose
-
-      - name: Build and Run Tests Using Docker
-        run: |
-          docker-compose up --build bytlabs-microservice-template-tests
+    uses: ./.github/workflows/tests.yml
 
   build-and-publish:
     runs-on: ubuntu-latest

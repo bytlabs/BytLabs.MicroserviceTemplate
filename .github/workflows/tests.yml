@@ -13,6 +13,8 @@ on:
     branches:
       - main
   workflow_dispatch:
+  # Reused by ci.yml as the gate before publishing the client package.
+  workflow_call:
 
 permissions:
   contents: read
@@ -59,8 +61,9 @@ jobs:
     runs-on: ubuntu-latest
 
     # The acceptance tests drive the API in-process (WebApplicationFactory) and run the full store
-    # matrix, hitting MongoDB at localhost:27017 and PostgreSQL at localhost:5432 (see appsettings.json).
-    # Service containers provide both. Postgres uses the postgres/postgres superuser so the app can
+    # matrix, hitting MongoDB at localhost:27017 and PostgreSQL at localhost:5432 (see appsettings.json),
+    # plus the Telemetry source on Cassandra at localhost:9042 (MatrixApiFactory). Service containers
+    # provide all three. Postgres uses the postgres/postgres superuser so the app can
     # create + migrate the per-tenant databases on startup.
     services:
       mongo:
@@ -86,6 +89,20 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 10
+
+      # Cassandra takes ~1 minute to accept CQL; the job waits for this health check before the steps.
+      cassandra:
+        image: cassandra:5
+        env:
+          MAX_HEAP_SIZE: 512M
+          HEAP_NEWSIZE: 128M
+        ports:
+          - 9042:9042
+        options: >-
+          --health-cmd "cqlsh -e 'describe keyspaces'"
+          --health-interval 15s
+          --health-timeout 10s
+          --health-retries 20
 
     steps:
       - name: Checkout
