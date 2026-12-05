@@ -5,7 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Bytlabs packages -->
-    <PackageVersion Include="AutoMapper" Version="13.0.1" />
+    <PackageVersion Include="AutoMapper" Version="[13.0.1,15.0.0)" />
     <PackageVersion Include="BuilderGenerator" Version="2.3.0" />
     <PackageVersion Include="BytLabs.DataAccess.MongoDB" Version="$(BytLabsPackageVersion)" />
     <PackageVersion Include="BytLabs.Domain" Version="$(BytLabsPackageVersion)" />
