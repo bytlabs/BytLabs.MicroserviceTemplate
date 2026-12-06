@@ -26,6 +26,11 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
     networks:
       - local_network
 
@@ -85,12 +90,16 @@ services:
     container_name: bytlabs-microservice-template-tests
     environment:
       MongoDatabaseConfiguration__ConnectionString: "mongodb://bytlabs-mongo:27017?retryWrites=false"
+      EfDatabaseConfiguration__Tenants__0__ConnectionString: "Host=bytlabs-postgres;Port=5432;Database=microservicetemplate;Username=postgres;Password=postgres"
+      EfDatabaseConfiguration__Tenants__1__ConnectionString: "Host=bytlabs-postgres;Port=5432;Database=default;Username=postgres;Password=postgres"
       # Read by the acceptance MatrixApiFactory (not a DataSources__* variable, so the
       # "telemetry not configured" tests still boot without a Telemetry section).
       TELEMETRY_IT_CONTACT_POINT: bytlabs-cassandra
     depends_on:
       bytlabs-mongo:
         condition: service_started
+      bytlabs-postgres:
+        condition: service_healthy
       bytlabs-cassandra:
         condition: service_healthy
     networks:

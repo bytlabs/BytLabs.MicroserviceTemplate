@@ -191,10 +191,12 @@ docker-compose up -d bytlabs-mongo bytlabs-postgres bytlabs-cassandra
 dotnet test src/BytLabs.MicroserviceTemplate.Tests.Accpetance
 ```
 
-Or run the full suite in Docker:
+Or run the full suite in Docker. The image builds the tests and runs them when the container
+starts, against the `bytlabs-mongo`, `bytlabs-postgres` and `bytlabs-cassandra` services (it waits for
+Postgres and Cassandra to be healthy); results land in `./test-results`:
 
 ```bash
-docker-compose up bytlabs-microservice-template-tests
+docker-compose up --build --exit-code-from bytlabs-microservice-template-tests bytlabs-microservice-template-tests
 ```
 
 ### GraphQL Client Generation
@@ -215,14 +217,20 @@ The template uses StrawberryShake for GraphQL client generation. To update the c
 
 ## CI/CD Pipeline
 
-The template includes a GitHub Actions workflow that:
+Two GitHub Actions workflows:
 
-1. Runs all tests
-2. Builds the application
-3. Publishes NuGet packages
-4. Supports different versioning for:
-   - Feature branches (alpha versions)
-   - Release tags (stable versions)
+- **`tests.yml` (Tests)** — on pushes to `main`, `feature/**`, `feat/**` and on pull requests to
+  `main`. Runs the unit tests, then the acceptance tests against **MongoDB 7, PostgreSQL 16 and
+  Cassandra 5 service containers** (the job waits for each health check; Cassandra takes about a
+  minute). Test results are uploaded as `.trx` artifacts.
+- **`ci.yml` (Publish NuGet Packages)** — on `feature/**` pushes and published releases. Calls
+  `tests.yml` as its gate, then packs `BytLabs.MicroserviceTemplate.Client` and pushes it to
+  nuget.org and GitHub Packages: `{Version}-alpha.{run}` from feature branches, `{Version}` from a
+  release.
+  - nuget.org uses **Trusted Publishing** (OIDC via `NuGet/login`), not a stored API key. It needs
+    a Trusted Publishing policy on nuget.org for this repository and workflow file `ci.yml`, and
+    a `NUGET_USER` secret (the nuget.org profile name) available to the repository. A renamed
+    copy of the template needs its own policy.
 
 ## Architecture
 
