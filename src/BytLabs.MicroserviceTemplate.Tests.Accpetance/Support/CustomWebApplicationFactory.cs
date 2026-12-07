@@ -11,6 +11,8 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<TProg
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        // No Telemetry section here: these tests need only the primary store. Telemetry tests use
+        // MatrixApiFactory, which supplies its own DataSources:Telemetry settings.
         builder.ConfigureTestServices(services =>
         {
             // Authenticate every request in tests so [Authorize] resolvers are reachable.

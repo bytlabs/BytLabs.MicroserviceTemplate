@@ -20,6 +20,23 @@
       "applicationUrl": "http://localhost:5024",
       "launchUrl": "http://localhost:5024/console"
     },
+    "http + telemetry": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DataSources__Telemetry__ContactPoints__0": "localhost",
+        "DataSources__Telemetry__Port": "9042",
+        "DataSources__Telemetry__LocalDatacenter": "datacenter1",
+        "DataSources__Telemetry__KeyspacePrefix": "mstemplate",
+        "DataSources__Telemetry__Tenants__0__TenantId": "Test",
+        "DataSources__Telemetry__Tenants__1__TenantId": "default",
+        "DataSources__Telemetry__Schema__CreateIfMissing": "true"
+      },
+      "dotnetRunMessages": true,
+      "applicationUrl": "http://localhost:5024",
+      "launchUrl": "http://localhost:5024/console"
+    },
     "https": {
       "commandName": "Project",
       "launchBrowser": true,

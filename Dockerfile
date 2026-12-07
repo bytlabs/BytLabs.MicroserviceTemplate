@@ -21,13 +21,16 @@ COPY . .
 WORKDIR "/src/BytLabs.MicroserviceTemplate.Api"
 RUN dotnet build "./BytLabs.MicroserviceTemplate.Api.csproj" -c $BUILD_CONFIGURATION -o /app/build /p:BuildConsoleUi=false
 
-# Test stage to run all test projects
+# Test stage: builds every project with 'Tests' in its path, and RUNS them when the container starts.
+# They cannot run during `docker build`: the acceptance matrix needs MongoDB, PostgreSQL and Cassandra,
+# which build steps cannot reach. `docker-compose up bytlabs-microservice-template-tests` starts them
+# first and points the tests at them; the container exits non-zero if any test project fails.
 FROM build AS test
 ARG BUILD_CONFIGURATION=Release
+ENV BUILD_CONFIGURATION=${BUILD_CONFIGURATION}
 WORKDIR /src
-
-# Discover and run tests in all projects with 'Tests' in the name
-RUN find . -type f -name "*.csproj" -path "*Tests*" -exec dotnet test {} -c $BUILD_CONFIGURATION --no-restore --results-directory /app/test-results --logger "trx;LogFileName=results.trx" /p:BuildConsoleUi=false \;
+RUN for proj in $(find . -type f -name "*.csproj" -path "*Tests*"); do         dotnet build "$proj" -c $BUILD_CONFIGURATION /p:BuildConsoleUi=false || exit 1;     done
+ENTRYPOINT ["sh", "-c", "rc=0; for proj in $(find . -type f -name '*.csproj' -path '*Tests*'); do dotnet test \"$proj\" -c $BUILD_CONFIGURATION --no-build --results-directory /app/test-results --logger \"trx;LogFilePrefix=$(basename $proj .csproj)\" || rc=1; done; exit $rc"]
 
 # Publish stage for the API
 FROM build AS publish

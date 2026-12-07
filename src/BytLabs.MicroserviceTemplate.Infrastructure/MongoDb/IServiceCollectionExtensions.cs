@@ -1,4 +1,5 @@
-﻿using BytLabs.Api.Configuration;
+﻿using BytLabs.DataAccess.Builder;
+using BytLabs.DataAccess.MongoDB.Builder;
 using BytLabs.DataAccess.MongoDB;
 using BytLabs.DataAccess.MongoDB.Configuration;
 using BytLabs.DataAccess.MongoDB.Serializers;
@@ -22,24 +23,31 @@ namespace BytLabs.MicroserviceTemplate.Infrastructure.MongoDb
 {
     internal static class IServiceCollectionExtensions
     {
-        /// <summary>MongoDB store: repositories + a read-side <see cref="IQueryable{T}"/> per aggregate.</summary>
-        internal static IServiceCollection AddMongoStore(this IServiceCollection services, ConfigurationManager configuration)
+        /// <summary>
+        /// MongoDB primary store: repositories + a read-side <see cref="IQueryable{T}"/> per aggregate,
+        /// registered as the data source named "Primary". It keeps binding the top-level
+        /// <c>MongoDatabaseConfiguration</c> section, so existing config and env vars keep working.
+        /// </summary>
+        internal static IDataAccessBuilder AddMongoStore(this IDataAccessBuilder builder)
         {
-            var mongoDatabaseConfiguration = configuration.GetConfiguration<MongoDatabaseConfiguration>();
-            // AddMongoRepository also registers a read-side IQueryable<T> over the tenant's collection,
+            // WithRepository also registers a read-side IQueryable<T> over the tenant's collection,
             // used by REST/OData and the queryable GraphQL path. (The Mongo GraphQL recipe keeps using
-            // IMongoDatabase directly.) Soft-deleted rows are excluded at the read site via
-            // ExcludeSoftDeletedEntities, mirroring EF's global query filter.
-            services.AddMongoDatabase(mongoDatabaseConfiguration)
-                .RegisterMongoDBClassMaps()
-                .AddMongoRepository<Order, Guid>()
-                .AddMongoRepository<Product, Guid>()
-                .AddMongoRepository<EntityDef, Guid>();
+            // IMongoDatabase directly - still resolvable un-keyed while this is the only Mongo source.)
+            // Soft-deleted rows are excluded at the read site via ExcludeSoftDeletedEntities, mirroring
+            // EF's global query filter.
+            var primary = builder.AddMongo("Primary", nameof(MongoDatabaseConfiguration));
 
-            return services;
+            // After AddMongo (which registers the camelCase/enum-as-string conventions the class maps
+            // must pick up) and before WithRepository auto-maps the aggregates.
+            RegisterMongoDBClassMaps();
+
+            return primary
+                .WithRepository<Order, Guid>()
+                .WithRepository<Product, Guid>()
+                .WithRepository<EntityDef, Guid>();
         }
 
-        private static IServiceCollection RegisterMongoDBClassMaps(this IServiceCollection services)
+        private static void RegisterMongoDBClassMaps()
         {
             // Custom serializer so Product.Variants (IReadOnlySet<ProductVariant>) round-trips.
             BsonSerializer.TryRegisterSerializer(new IReadOnlySetSerializer<ProductVariant>());
@@ -69,8 +77,6 @@ namespace BytLabs.MicroserviceTemplate.Infrastructure.MongoDb
             {
                 cm.AutoMap();
             });
-
-            return services;
         }
     }
 }

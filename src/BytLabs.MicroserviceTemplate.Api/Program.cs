@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.WebSockets;
 using BytLabs.MicroserviceTemplate.Infrastructure.HotChocolate;
 using BytLabs.MicroserviceTemplate.Api.OData;
 using Microsoft.AspNetCore.OData;
-using BytLabs.Hotchocolate;
+using BytLabs.Api.Graphql;
 
 try
 {

@@ -1,6 +1,8 @@
 using BytLabs.MicroserviceTemplate.Api.HotChocolate;
 using BytLabs.MicroserviceTemplate.Api.Graphql.Queries.Ef;
 using BytLabs.MicroserviceTemplate.Api.Graphql.Queries.Mongo;
+using BytLabs.MicroserviceTemplate.Api.Graphql.Queries;
+using BytLabs.MicroserviceTemplate.Application.Telemetry.Commands.RecordVehiclePositions;
 using HotChocolate.Data;
 using HotChocolate.Data.Filters.Expressions;
 using HotChocolate.Data.MongoDb;
@@ -21,7 +23,7 @@ using BytLabs.MicroserviceTemplate.Application.Products.Commands.RemoveVariant;
 using BytLabs.MicroserviceTemplate.Application.Products.Commands.UpdateProduct;
 using BytLabs.MicroserviceTemplate.Application.Products.Dtos;
 using HotChocolate.Execution.Configuration;
-using BytLabs.Hotchocolate;
+using BytLabs.Api.Graphql;
 
 namespace BytLabs.MicroserviceTemplate.Infrastructure.HotChocolate
 {
@@ -66,9 +68,11 @@ namespace BytLabs.MicroserviceTemplate.Infrastructure.HotChocolate
         // otherwise MongoDB (MongoQuery, filtered in the aggregate). The schema is identical on both.
         public static IRequestExecutorBuilder AddStoreQueryType(
             this IRequestExecutorBuilder builder, IConfiguration configuration)
-            => string.Equals(configuration["DataStore:Provider"], "Postgres", StringComparison.OrdinalIgnoreCase)
-                ? builder.AddQueryableQuerySettings().AddQueryType<EfQuery>()
-                : builder.AddMongoDbQuerySettings().AddQueryType<MongoQuery>();
+            => (string.Equals(configuration["DataStore:Provider"], "Postgres", StringComparison.OrdinalIgnoreCase)
+                    ? builder.AddQueryableQuerySettings().AddQueryType<EfQuery>().AddTypeExtension<EfTelemetryQueries>()
+                    : builder.AddMongoDbQuerySettings().AddQueryType<MongoQuery>().AddTypeExtension<MongoTelemetryQueries>())
+                // Telemetry fields (TelemetryQueries) are store-agnostic - Cassandra - and extend whichever root is used.
+                .AddErrorFilter<TelemetryErrorFilter>();
 
         public static IRequestExecutorBuilder AddCommandTypes(this IRequestExecutorBuilder requestExecutorBuilder)
         {
@@ -84,7 +88,8 @@ namespace BytLabs.MicroserviceTemplate.Infrastructure.HotChocolate
                 .AddCommandType<RemoveVariantCommand>()
                 .AddCommandType<CreateEntityDefCommand>()
                 .AddCommandType<UpdateEntityDefCommand>()
-                .AddCommandType<RemoveEntityDefCommand>();
+                .AddCommandType<RemoveEntityDefCommand>()
+                .AddCommandType<RecordVehiclePositionsCommand>();
         }
 
         public static IRequestExecutorBuilder AddDtoTypes(this IRequestExecutorBuilder requestExecutorBuilder)

@@ -1,5 +1,14 @@
 name: Publish NuGet Packages
 
+# Publishing to nuget.org uses Trusted Publishing (OIDC), like BytLabs.BackendPackages, so no
+# long-lived NuGet API key is needed. One-time setup on nuget.org -> your username -> Trusted Publishing:
+#   - Repository Owner: <this repo's owner>
+#   - Repository:       <this repo's name>
+#   - Workflow File:    ci.yml   (file name only, no path)
+#   - Environment:      (leave empty)
+# And a secret NUGET_USER = your nuget.org username (profile name, NOT your email).
+# See https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing
+
 permissions:
   contents: read
   packages: write
@@ -13,25 +22,12 @@ on:
       - "feature/**/*"
 
 jobs:
+  # Same unit + acceptance suites as tests.yml (Mongo, Postgres and Cassandra service containers).
+  # The old gate ran `docker-compose up` on the Dockerfile test stage, which runs the tests in a build
+  # step with no network access to the compose services, and the runner no longer ships docker-compose v1.
   run-tests:
     name: Run Tests
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v3
-
-      - name: Set up Docker
-        uses: docker/setup-buildx-action@v2
-
-      - name: Install Docker Compose
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y docker-compose
-
-      - name: Build and Run Tests Using Docker
-        run: |
-          docker-compose up --build bytlabs-microservice-template-tests
+    uses: ./.github/workflows/tests.yml
 
   build-and-publish:
     runs-on: ubuntu-latest
@@ -73,15 +69,19 @@ jobs:
         run: |
           dotnet pack ./src/BytLabs.MicroserviceTemplate.Client/BytLabs.MicroserviceTemplate.Client.csproj --configuration Release --output ./nuget-packages
 
+      # Mint a short-lived nuget.org API key via OIDC Trusted Publishing, right before publishing
+      # (the key is valid for about an hour).
+      - name: NuGet login (OIDC -> temporary API key)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: Publish NuGet Packages
         run: |
           search_directory="./nuget-packages"
           find "$search_directory" -name "*.nupkg" | while IFS= read -r pkg; do
               echo "Pushing package: $pkg"
-              dotnet nuget push "$pkg" --source https://api.nuget.org/v3/index.json --api-key ${{ secrets.NUGET_API_KEY }} --skip-duplicate
-              dotnet nuget push "$pkg" --source https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json --api-key ${{ secrets.GITHUB_TOKEN }} --skip-duplicate
+              dotnet nuget push "$pkg" --source https://api.nuget.org/v3/index.json --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --skip-duplicate
+              dotnet nuget push "$pkg" --source https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json --api-key "${{ secrets.GITHUB_TOKEN }}" --skip-duplicate
           done
-
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}

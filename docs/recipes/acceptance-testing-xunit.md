@@ -22,7 +22,7 @@ created.Data.CreateProduct.Product!.Name.Should().Be("Widget");
 - [`Support/CustomWebApplicationFactory.cs`](../../src/BytLabs.MicroserviceTemplate.Tests.Accpetance/Support/CustomWebApplicationFactory.cs)
 - [`Support/TestAuthHandler.cs`](../../src/BytLabs.MicroserviceTemplate.Tests.Accpetance/Support/TestAuthHandler.cs)
 
-Run (needs MongoDB): `docker-compose up -d` then `dotnet test src/BytLabs.MicroserviceTemplate.Tests.Accpetance`
+Run (needs MongoDB, PostgreSQL and Cassandra — the matrix covers both primary stores, each with the Cassandra telemetry source): `docker-compose up -d bytlabs-mongo bytlabs-postgres bytlabs-cassandra` then `dotnet test src/BytLabs.MicroserviceTemplate.Tests.Accpetance`. CI provides the same three as service containers (`.github/workflows/tests.yml`).
 
 **Reference (BytLabs.BackendPackages).** `Microsoft.AspNetCore.Mvc.Testing` (`WebApplicationFactory`).
 

@@ -1,4 +1,4 @@
-using BytLabs.MicroserviceTemplate.Client;
+﻿using BytLabs.MicroserviceTemplate.Client;
 using BytLabs.MicroserviceTemplate.Client.Rest;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
@@ -13,18 +13,52 @@ namespace BytLabs.MicroserviceTemplate.Tests.Accpetance.Support;
 /// exposes both typed clients — the StrawberryShake GraphQL client and the Microsoft.OData.Client REST
 /// client — wired to the in-memory test server. Every request carries the <c>Tenant: Test</c> header.
 /// </summary>
+/// <remarks>
+/// Telemetry runs on a Cassandra source next to either primary store (requires the docker-compose
+/// <c>bytlabs-cassandra</c> service): keyspaces <c>mstemplate_it_test</c> / <c>mstemplate_it_default</c>,
+/// created at start. Pass <c>withTelemetry: false</c> to boot without any <c>DataSources:Telemetry</c>
+/// section (the "Testing" environment, so appsettings.Development.json is not loaded either).
+/// </remarks>
 public class MatrixApiFactory : WebApplicationFactory<Program>
 {
     public const string TenantId = "Test";
-    private readonly string _provider;
+    public const string OtherTenantId = "default";
+    public const string TelemetryKeyspacePrefix = "mstemplate_it";
 
-    public MatrixApiFactory(string provider) => _provider = provider;
+    // Lets the dockerised test run reach Cassandra by service name; deliberately not a DataSources__*
+    // variable, so it never creates a Telemetry section for the withTelemetry:false factories.
+    private const string ContactPointVariable = "TELEMETRY_IT_CONTACT_POINT";
+
+    private readonly string _provider;
+    private readonly bool _withTelemetry;
+
+    public MatrixApiFactory(string provider, bool withTelemetry = true)
+    {
+        _provider = provider;
+        _withTelemetry = withTelemetry;
+    }
 
     public string Provider => _provider;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("DataStore:Provider", _provider);
+
+        if (_withTelemetry)
+        {
+            builder.UseSetting("DataSources:Telemetry:ContactPoints:0",
+                Environment.GetEnvironmentVariable(ContactPointVariable) ?? "localhost");
+            builder.UseSetting("DataSources:Telemetry:Port", "9042");
+            builder.UseSetting("DataSources:Telemetry:LocalDatacenter", "datacenter1");
+            builder.UseSetting("DataSources:Telemetry:KeyspacePrefix", TelemetryKeyspacePrefix);
+            builder.UseSetting("DataSources:Telemetry:Tenants:0:TenantId", TenantId);
+            builder.UseSetting("DataSources:Telemetry:Tenants:1:TenantId", OtherTenantId);
+            builder.UseSetting("DataSources:Telemetry:Schema:CreateIfMissing", "true");
+        }
+        else
+        {
+            builder.UseEnvironment("Testing");
+        }
 
         builder.ConfigureTestServices(services =>
         {
@@ -58,10 +92,10 @@ public class MatrixApiFactory : WebApplicationFactory<Program>
         => new(new Uri("http://localhost/odata/"), CreateTenantClient());
 
     /// <summary>A raw HttpClient carrying the tenant header (for OData bound actions / metadata).</summary>
-    public HttpClient CreateTenantClient()
+    public HttpClient CreateTenantClient(string tenantId = TenantId)
     {
         var http = CreateClient();
-        http.DefaultRequestHeaders.Add("Tenant", TenantId);
+        http.DefaultRequestHeaders.Add("Tenant", tenantId);
         return http;
     }
 }
